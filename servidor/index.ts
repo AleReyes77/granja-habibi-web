@@ -1,3 +1,5 @@
+// servidor/index.ts
+// Arranque del servidor.
 import { crearApp } from './app.ts';
 import { config } from './config.ts';
 

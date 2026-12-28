@@ -1,3 +1,4 @@
+// tests/servidor.test.ts
 // Pruebas del backend con una base en memoria. Con REDIS_URL_PRUEBA se repiten sobre Redis.
 import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';

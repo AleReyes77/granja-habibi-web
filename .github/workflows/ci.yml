@@ -1,3 +1,5 @@
+# .github/workflows/ci.yml
+# Pruebas automáticas en GitHub en cada cambio.
 name: CI
 on:
   push: { branches: [main] }

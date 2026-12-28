@@ -1,3 +1,4 @@
+// servidor/config.ts
 // Toda la configuración sale de variables de entorno (ver .env.ejemplo).
 import { existsSync } from 'node:fs';
 import path from 'node:path';

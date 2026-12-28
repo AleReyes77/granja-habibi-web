@@ -1,3 +1,4 @@
+// servidor/cuentas.ts
 // Registro, inicio de sesión y sesiones. Las claves se guardan con scrypt y las sesiones como huella SHA-256.
 import { createHash, randomBytes, scrypt, timingSafeEqual } from 'node:crypto';
 import { promisify } from 'node:util';

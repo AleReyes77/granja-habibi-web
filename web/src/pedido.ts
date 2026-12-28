@@ -1,3 +1,4 @@
+// web/src/pedido.ts
 // Cajillas, precios, calendario y formulario de pedido.
 import { $, $$, abrirWhatsApp, BASE, dinero, el, Fallo, fechaLarga, pedir, WHATSAPP, type Dia, type Linea, type Producto } from './api.ts';
 

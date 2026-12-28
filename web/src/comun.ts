@@ -1,3 +1,4 @@
+// web/src/comun.ts
 // Piezas compartidas por la cuenta, el pedido y el panel.
 import './gestion.css';
 import { $, $$, BASE, dinero, el, Fallo, fechaLarga, WHATSAPP } from './api.ts';

@@ -1,3 +1,4 @@
+// scripts/cambiar-dominio.mjs
 // Cambia el dominio del sitio en todos los archivos SEO de una sola vez.
 // Uso: npm run dominio -- https://www.midominio.com.ni
 import { readFile, writeFile } from 'node:fs/promises';

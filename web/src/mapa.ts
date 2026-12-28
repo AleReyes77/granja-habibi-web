@@ -1,3 +1,4 @@
+// web/src/mapa.ts
 // Mapa interactivo (OpenStreetMap). Se carga solo al acercarse a la sección.
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';

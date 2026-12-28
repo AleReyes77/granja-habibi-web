@@ -1,3 +1,5 @@
+// web/src/ver-pedido.ts
+// Seguimiento de un pedido en vivo.
 import { $, BASE, el, Fallo, recibo, type Pedido } from './comun.ts';
 import { pedir } from './api.ts';
 

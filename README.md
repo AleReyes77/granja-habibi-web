@@ -57,16 +57,41 @@ Después de publicar: envía `sitemap.xml` en Google Search Console y crea la fi
 ## Estructura
 
 ```
-web/                 Página: HTML, estilos y TypeScript
-  src/escena.ts      Escena Three.js: huevo, polvo y visor de fotos (shaders propios)
-  src/inicio.ts      Desplazamiento, transiciones y animaciones (GSAP, Lenis)
-  src/pedido.ts      Cajillas, calendario y pedidos
-  src/panel.ts       Panel de la granja
-  public/            Fotos WebP, video, íconos y archivos SEO
-servidor/            API con Fastify y SQLite; Redis opcional
-nginx/ compose.yaml  Servidor completo con Nginx y Redis
-fotos-originales/    Fotos sin comprimir
-tests/               Pruebas del servidor y de la página
+granja-habibi/
+├── web/                      LA PÁGINA
+│   ├── index.html            Página principal: secciones y textos
+│   ├── cuenta.html           Mi cuenta
+│   ├── pedido.html           Seguimiento de un pedido
+│   ├── panel.html            Panel de la granja
+│   ├── src/
+│   │   ├── inicio.ts         Desplazamiento, transiciones y animaciones (GSAP, Lenis)
+│   │   ├── escena.ts         Escena 3D: huevo, polvo dorado y visor de fotos (Three.js)
+│   │   ├── huevo.ts          La forma de huevo
+│   │   ├── pedido.ts         Cajillas, calendario y formulario
+│   │   ├── mapa.ts           Mapa
+│   │   ├── sonido.ts         Sonido del campo
+│   │   ├── cuenta.ts, ver-pedido.ts, panel.ts   Una por cada página
+│   │   ├── comun.ts, api.ts  Piezas compartidas y conexión con el servidor
+│   │   ├── base.css          Colores, letras y botones
+│   │   ├── sitio.css         Estilos de la página principal
+│   │   └── gestion.css       Estilos de cuenta, pedido y panel
+│   └── public/               Fotos WebP, video, íconos, 404 y archivos para Google
+├── servidor/                 EL SERVIDOR
+│   ├── index.ts, app.ts      Arranque y rutas
+│   ├── negocio.ts            Precios, temporadas, cupos, cupones y pedidos
+│   ├── panel.ts              Rutas del panel
+│   ├── cuentas.ts            Registro y sesiones
+│   ├── base.ts, cache.ts     Base de datos SQLite y caché (Redis opcional)
+│   ├── correo.ts             Confirmaciones por correo
+│   ├── config.ts             Configuración
+│   └── crear-admin.ts        Crea la cuenta del panel
+├── scripts/                  Optimizar fotos, crear el video, cambiar dominio
+├── tests/                    Pruebas
+├── fotos-originales/         Fotos sin comprimir
+├── nginx/, Dockerfile, compose.yaml   Publicación en un servidor
+└── docs/creditos.md          Créditos
 ```
+
+`dist/` y `vista/` se crean solas al compilar: no se editan.
 
 Créditos de fotos, mapas y tipografías: [docs/creditos.md](docs/creditos.md).

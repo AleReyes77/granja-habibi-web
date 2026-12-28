@@ -1,3 +1,4 @@
+// servidor/crear-admin.ts
 // Crea la cuenta que entra al panel: npm run admin
 // La contraseña se escribe en la terminal y no se muestra ni se guarda en ningún archivo.
 import { createInterface } from 'node:readline/promises';

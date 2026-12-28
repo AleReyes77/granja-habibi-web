@@ -1,3 +1,5 @@
+// vite.config.ts
+// Cómo se compila la página: dist/ para el servidor y vista/ para Go Live o cPanel.
 import path from 'node:path';
 import { defineConfig } from 'vite';
 

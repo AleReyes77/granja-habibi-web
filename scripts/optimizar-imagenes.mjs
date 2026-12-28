@@ -1,3 +1,4 @@
+// scripts/optimizar-imagenes.mjs
 // Genera las imágenes del sitio a partir de /fotos-originales.
 // - Todas las imágenes del sitio salen en WebP, en varios anchos (srcset).
 // - Cada grupo va en su carpeta: marca, granja, cajillas, galeria, tamanos.

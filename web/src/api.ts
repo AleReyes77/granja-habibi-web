@@ -1,3 +1,4 @@
+// web/src/api.ts
 // Conversación con el servidor. Si el sitio está subido solo como archivos, todo sigue por WhatsApp.
 export const BASE = import.meta.env.BASE_URL;
 export const WHATSAPP = '50587035575';

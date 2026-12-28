@@ -1,3 +1,5 @@
+// web/src/cuenta.ts
+// Mi cuenta: entrar, registrarse y ver los pedidos.
 import { $, BASE, campo, el, formulario, recibo, type Pedido } from './comun.ts';
 import { pedir } from './api.ts';
 

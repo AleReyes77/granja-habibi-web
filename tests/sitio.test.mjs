@@ -1,3 +1,4 @@
+// tests/sitio.test.mjs
 // Revisa la página compilada: contenido, enlaces, imágenes, SEO y peso. Antes: npm run build && npm run vista
 import { test } from 'node:test';
 import assert from 'node:assert/strict';

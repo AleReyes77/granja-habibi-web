@@ -1,3 +1,4 @@
+// servidor/base.ts
 // Base de datos SQLite (incluida en Node). Los montos se guardan en centavos de córdoba.
 import { mkdirSync } from 'node:fs';
 import path from 'node:path';

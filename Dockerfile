@@ -1,3 +1,5 @@
+# Dockerfile
+# Imagen del servidor para Docker.
 FROM node:24-slim AS interfaz
 WORKDIR /app
 COPY package.json package-lock.json ./

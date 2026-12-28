@@ -1,3 +1,5 @@
+// web/src/panel.ts
+// Panel de la granja: pedidos, cajillas, fechas, cupones, clientes, fotos y videos.
 import { $, avisar, BASE, campo, dinero, el, ESTADOS, Fallo, fechaLarga, formulario, lista, PAGOS, type Pedido } from './comun.ts';
 import { pedir } from './api.ts';
 

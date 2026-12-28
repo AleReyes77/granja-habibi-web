@@ -1,3 +1,4 @@
+// web/src/sonido.ts
 // Amanecer en el campo, creado en el navegador: viento suave y pájaros. Solo suena si la persona lo pide.
 export function crearSonido(boton: HTMLButtonElement) {
   let ctx: AudioContext | undefined, volumen: GainNode, turno = 0;

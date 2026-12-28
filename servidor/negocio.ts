@@ -1,3 +1,4 @@
+// servidor/negocio.ts
 // Reglas de la granja: precios, temporadas, cupos, cupones y pedidos.
 import { randomBytes, randomInt, timingSafeEqual } from 'node:crypto';
 import { transaccion, type Base } from './base.ts';

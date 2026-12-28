@@ -1,3 +1,4 @@
+// scripts/pelicula.mjs
 // Película de presentación hecha con las fotos reales de la granja (necesita ffmpeg).
 // Uso: npm run pelicula
 import { spawnSync } from 'node:child_process';

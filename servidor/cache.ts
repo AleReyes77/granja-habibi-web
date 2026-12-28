@@ -1,3 +1,4 @@
+// servidor/cache.ts
 // Caché y límite de intentos: usa Redis si hay REDIS_URL; si no, la memoria del proceso.
 import { Redis } from 'ioredis';
 

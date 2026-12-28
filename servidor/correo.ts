@@ -1,3 +1,4 @@
+// servidor/correo.ts
 // Confirmaciones por correo. Sin SMTP_URL no se envía nada y el pedido sigue por WhatsApp.
 import nodemailer from 'nodemailer';
 import { config } from './config.ts';

@@ -1,3 +1,4 @@
+/* web/src/gestion.css */
 /* Cuenta, pedido y panel: la misma identidad, sin escena, para trabajar rápido. */
 @import './base.css';
 body { background: var(--crema); color: #14261a; --tinta: #14261a; padding-bottom: 6rem; }

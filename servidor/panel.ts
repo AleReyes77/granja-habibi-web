@@ -1,3 +1,4 @@
+// servidor/panel.ts
 // Rutas del panel administrativo. Quien llega aquí ya fue comprobado como administrador.
 import { randomBytes } from 'node:crypto';
 import { createWriteStream } from 'node:fs';

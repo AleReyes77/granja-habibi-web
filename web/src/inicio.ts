@@ -1,3 +1,5 @@
+// web/src/inicio.ts
+// Portada y secciones: desplazamiento, transiciones, menú y animaciones.
 import './sitio.css';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';

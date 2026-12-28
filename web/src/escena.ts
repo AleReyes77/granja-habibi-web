@@ -1,3 +1,4 @@
+// web/src/escena.ts
 // Un solo lienzo WebGL fijo: el huevo a trasluz, el polvo dorado y el visor de fotos de la granja.
 import {
   AdditiveBlending, BufferAttribute, BufferGeometry, Color, DoubleSide, LatheGeometry, Mesh, PerspectiveCamera,

@@ -1,3 +1,4 @@
+// web/src/huevo.ts
 // La forma de huevo que comparten la escena 3D y las transiciones de la página.
 
 /** Medio ancho del huevo a la altura t (0 = punta, 1 = base), con alto 1. */

@@ -1,3 +1,4 @@
+// servidor/app.ts
 // Aplicación Fastify: API pública, cuentas, panel y archivos de la interfaz.
 import { existsSync, mkdirSync } from 'node:fs';
 import path from 'node:path';
