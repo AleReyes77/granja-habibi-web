@@ -1,0 +1,43 @@
+/* Paleta tomada del logo de Granja Habibi: verde botella, oro y crema. */
+@import '@fontsource-variable/el-messiri/wght.css';
+@import '@fontsource-variable/readex-pro/wght.css';
+
+:root {
+  --noche: #08150e; --botella: #123524; --crema: #f7ebca; --paja: #e2ae4f; --brasa: #4d150d; --oro: #e0a83f; --yema: #ffb52e;
+  --tinta: var(--crema);
+  --letra: 'Readex Pro Variable', system-ui, sans-serif;
+  --titular: 'El Messiri Variable', Georgia, serif;
+  --lado: clamp(1.25rem, 5vw, 5.5rem);
+  --suave: cubic-bezier(.2, .8, .2, 1);
+}
+*, *::before, *::after { box-sizing: border-box; }
+* { margin: 0; }
+html { background: var(--noche); color: var(--crema); font: 300 1.0625rem/1.65 var(--letra); -webkit-text-size-adjust: 100%; scrollbar-color: var(--oro) var(--noche); }
+body { overflow-x: clip; min-height: 100svh; }
+img, video, canvas { display: block; max-width: 100%; height: auto; }
+button, input, select, textarea { font: inherit; color: inherit; }
+button { background: none; border: 0; padding: 0; cursor: pointer; }
+a { color: inherit; text-underline-offset: .25em; }
+ul, ol { list-style: none; padding: 0; }
+strong { font-weight: 600; }
+h1, h2, h3 { font-family: var(--titular); font-weight: 600; line-height: 1; text-wrap: balance; }
+:focus-visible { outline: 3px solid var(--yema); outline-offset: 4px; border-radius: 4px; }
+[hidden] { display: none !important; }
+.oculto { position: absolute; }
+.saltar { position: fixed; left: 1rem; top: -6rem; z-index: 50; background: var(--yema); color: var(--noche); padding: .8rem 1.2rem; }
+.saltar:focus { top: 1rem; }
+
+.boton { display: inline-flex; align-items: center; justify-content: center; gap: .6em; min-height: 3.4rem; padding: .7rem 1.9rem; border-radius: 99px; background: var(--yema); color: #1b1203; font-weight: 500; text-decoration: none; position: relative; overflow: hidden; isolation: isolate; transition: color .4s; }
+.boton::before { content: ''; position: absolute; z-index: -1; left: 50%; top: 110%; width: 130%; aspect-ratio: 1; translate: -50% 0; border-radius: 50%; background: var(--crema); transition: top .6s var(--suave); }
+.boton:hover::before { top: -60%; }
+.boton:disabled { opacity: .5; cursor: progress; }
+.boton.chico { min-height: 2.75rem; padding: .45rem 1.3rem; font-size: .95rem; }
+.ico { width: 1.25em; height: 1.25em; fill: currentColor; }
+.enlace { display: inline-block; padding: .55rem 0; text-decoration: none; background: linear-gradient(currentColor, currentColor) 0 calc(100% - .4rem) / 100% 1px no-repeat; transition: background-size .5s var(--suave); }
+.enlace:hover { background-size: 0 1px; background-position: 100% calc(100% - .4rem); }
+
+.campo label, .campo-l { display: block; font-weight: 500; margin-bottom: .3rem; }
+.campo input, .campo select { width: 100%; min-height: 3.1rem; padding: .6rem 1rem; border: 1.5px solid color-mix(in srgb, var(--tinta) 45%, transparent); border-radius: .7rem; background: transparent; }
+.campo input:focus { border-color: var(--tinta); }
+.error { color: #a3200d; font-weight: 500; font-size: .95rem; }
+.error:empty { display: none; }

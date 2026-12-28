@@ -1,114 +1,94 @@
-// Pruebas del sitio: enlaces, imágenes, SEO y datos estructurados.
-// Uso: npm test
+// Revisa la página compilada: contenido, enlaces, imágenes, SEO y peso. Antes: npm run build && npm run vista
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, existsSync, statSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
+import { gzipSync } from 'node:zlib';
 
 const DOMINIO = 'https://granjahabibi.com.ni';
-const html = readFileSync('index.html', 'utf8');
-const html404 = readFileSync('404.html', 'utf8');
+const leer = (f) => readFileSync(f, 'utf8');
+const html = leer('dist/index.html');
+const todos = (re, t = html) => [...t.matchAll(re)].map((m) => m[1]);
+const srcset = (s) => s.split(',').map((p) => p.trim().split(/\s+/)[0]);
+const rutas = (t) => [...todos(/\s(?:src|href|poster|data-src)="([^"]+)"/g, t), ...todos(/\ssrcset="([^"]+)"/g, t).flatMap(srcset)].filter((r) => !/^(https?:|tel:|data:|#)/.test(r));
 
-const todos = (re, texto = html) => [...texto.matchAll(re)].map((m) => m[1]);
-const local = (ruta) => !/^(https?:|mailto:|tel:|data:|#)/.test(ruta);
-const desdeSrcset = (s) => s.split(',').map((p) => p.trim().split(/\s+/)[0]);
-
-test('todas las rutas locales (src, srcset, href) existen', () => {
-  for (const [nombre, doc] of [['index.html', html], ['404.html', html404]]) {
-    const rutas = [
-      ...todos(/\s(?:src|href)="([^"]+)"/g, doc),
-      ...todos(/\ssrcset="([^"]+)"/g, doc).flatMap(desdeSrcset),
-    ].filter(local);
-    for (const ruta of rutas) {
-      const archivo = ruta.replace(/^\//, '') || 'index.html';
-      assert.ok(existsSync(archivo), `${nombre}: no existe ${ruta}`);
-    }
+test('todos los archivos que piden las páginas existen', () => {
+  for (const f of ['index', 'cuenta', 'pedido', 'panel', '404']) {
+    for (const r of rutas(leer(`dist/${f}.html`))) assert.ok(existsSync(`dist/${r.replace(/^\//, '').replace(/#.*/, '') || 'index.html'}`), `${f}.html: falta ${r}`);
   }
 });
 
-test('se conserva el código original del sitio', () => {
-  const originales = [
-    'class="logo">🥚 HABIBÍ', 'id="heroBg"', 'HUEVOS HABIBÍ', 'Raíces que alimentan',
-    'Huevos con personalidad', 'Arte en cáscara', 'Lo que dicen nuestros clientes',
-    'Nuestro proceso artesanal', 'Encuéntranos', 'Tradición familiar desde 1975',
-    '--verde-oliva: #283618', 'function handleTilt', 'bg-morph', 'font-awesome/6.0.0-beta3',
-    'family=Inter', 'randomuser.me/api/portraits/women/68.jpg', 'photo-1506976785307-8732e854ad03',
-  ];
-  for (const texto of originales) assert.ok(html.includes(texto), `falta del original: ${texto}`);
+test('la versión en archivos sueltos usa rutas relativas y no necesita servidor', () => {
+  const v = leer('vista/index.html');
+  for (const r of rutas(v)) {
+    if (r === '/video/granja.mp4') continue; // el código le agrega la base
+    assert.ok(!r.startsWith('/'), `ruta absoluta: ${r}`);
+    assert.ok(existsSync(`vista/${r}`), `falta ${r}`);
+  }
+  assert.ok(!v.includes('cuenta.html'));
 });
 
-test('los enlaces internos (#ancla) apuntan a ids existentes y no hay ids duplicados', () => {
+test('se conserva toda la información de la granja', () => {
+  for (const t of ['Raíces que alimentan', 'criamos gallinas libres y felices en las laderas de San Ramón', 'agricultura regenerativa', 'Busca nuestro sello en cada cajilla', '100% naturales', 'Frescos del campo', 'Alimentación natural',
+    'Nuestras cajillas de 30', 'Los huevos según su peso', 'Huevos con personalidad', 'Campesino', 'Orgánico', 'De corral', 'Del día', 'Nuestra granja por dentro', 'Pollitos con calor', 'Crianza cuidada', 'Gallinas saludables', 'Directo a ti',
+    'Nuestro proceso artesanal', 'Maíz y forraje sin químicos', 'Huevos por mayor en Matagalpa', 'Arte en cáscara', 'Texturas', 'Cáscara café', 'Brillo natural', 'Cosecha diaria', 'María José', 'Carlos Rizo', 'Ana Lucia', 'Encuéntranos',
+    'Carretera a Yucul, 1 km al sur', '+505 8703 5575', 'Tradición familiar desde 1975', 'Lunes a sábado: 6:00 a 17:00', 'Preguntas frecuentes']) assert.ok(html.includes(t), `falta: ${t}`);
+  for (const f of ['logo-granja-habibi', 'historia', 'pollito-bajo-calor', 'pollitos-en-crianza', 'gallinas-en-galera', 'entrega-de-cajillas', 'cajilla-huevos-rojos-xl', 'cajilla-huevos-rojos-l', 'cajilla-huevos-rojos-m', 'cajilla-huevos-blancos-s',
+    'huevo-rojo-entero', 'tres-huevos-rojos', 'huevos-rojos-fondo-negro', 'huevo-blanco-entre-rojos', 'huevos-segun-su-peso']) assert.ok(html.includes(`/${f}-`), `falta la foto ${f}`);
+});
+
+test('los enlaces internos llegan a una sección y no hay ids repetidos', () => {
   const ids = todos(/\sid="([^"]+)"/g);
   assert.deepEqual(ids.filter((id, i) => ids.indexOf(id) !== i), []);
-  for (const ancla of todos(/\shref="#([^"]+)"/g)) assert.ok(ids.includes(ancla), `falta id="${ancla}"`);
+  for (const a of todos(/\shref="#([^"]+)"/g)) assert.ok(ids.includes(a), `falta id="${a}"`);
+  for (const a of todos(/aria-(?:controls|labelledby)="([^"]+)"/g)) assert.ok(ids.includes(a), `falta id="${a}"`);
 });
 
-test('las imágenes propias tienen alt y se cargan en diferido', () => {
-  for (const img of html.match(/<img\b[^>]*src="imagenes\/[^>]*>/g)) {
-    assert.match(img, /\salt="[^"]+"/, img);
-    assert.match(img, /loading="lazy"/, img);
+test('las fotos son WebP, tienen descripción, medidas y pesan poco', () => {
+  const fotos = html.match(/<img\b[^>]*src="\/imagenes\/[^>]*>/g);
+  assert.ok(fotos.length >= 18);
+  for (const f of fotos) {
+    assert.match(f, /\salt="[^"]{10,}"/, f);
+    assert.match(f, /width="\d+" height="\d+" loading="lazy"/, f);
+    for (const r of srcset(f.match(/srcset="([^"]+)"/)[1])) { assert.match(r, /\.webp$/); assert.ok(statSync(`dist${r}`).size < 250 * 1024, `${r} pesa demasiado`); }
   }
+  assert.ok(statSync('dist/video/granja.mp4').size < 4 * 1024 * 1024);
+});
+
+test('el código que se descarga al entrar pesa menos de 260 KB comprimido', () => {
+  const js = readdirSync('dist/recursos').filter((f) => /^(index|escena|api).*\.(js|css)$/.test(f));
+  const total = js.reduce((s, f) => s + gzipSync(readFileSync(`dist/recursos/${f}`)).length, 0);
+  assert.ok(total < 260 * 1024, `${Math.round(total / 1024)} KB`);
 });
 
 test('SEO: título, descripción, canonical, Open Graph y un solo h1', () => {
-  const titulo = html.match(/<title>([^<]+)<\/title>/)[1];
-  assert.ok(titulo.length <= 75, `título de ${titulo.length} caracteres`);
-  const desc = html.match(/<meta name="description" content="([^"]+)"/)[1];
-  assert.ok(desc.length >= 120 && desc.length <= 240, `descripción de ${desc.length} caracteres`);
+  assert.ok(html.match(/<title>([^<]+)</)[1].length <= 75);
+  const d = html.match(/<meta name="description" content="([^"]+)"/)[1];
+  assert.ok(d.length >= 120 && d.length <= 240);
   assert.match(html, new RegExp(`<link rel="canonical" href="${DOMINIO}/">`));
   assert.match(html, /property="og:image" content="https:\/\/[^"]+\.jpg"/);
-  assert.equal((html.match(/<h1\b/g) || []).length, 1);
+  assert.equal(html.match(/<h1\b/g).length, 1);
+  for (const p of ['cuenta', 'pedido', 'panel']) assert.match(leer(`dist/${p}.html`), /content="noindex"/);
 });
 
-test('datos estructurados JSON-LD válidos y coherentes con la página', () => {
+test('los datos para Google coinciden con la página', () => {
   const datos = JSON.parse(todos(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)[0]);
-  const negocio = datos['@graph'].find((n) => n['@type'] === 'LocalBusiness');
-  assert.equal(negocio.telephone, '+505 8703 5575');
-  assert.equal(negocio.address.addressCountry, 'NI');
-  const faq = datos['@graph'].find((n) => n['@type'] === 'FAQPage');
-  assert.deepEqual(faq.mainEntity.map((q) => q.name), todos(/<summary>([^<]+)<\/summary>/g));
-  for (const url of JSON.stringify(datos).match(/https:\/\/granjahabibi\.com\.ni\/imagenes\/[^"]+/g)) {
-    assert.ok(existsSync(url.replace(`${DOMINIO}/`, '')), `JSON-LD apunta a ${url}`);
-  }
+  const g = datos['@graph'];
+  assert.equal(g.find((n) => n['@type'] === 'LocalBusiness').telephone, '+505 8703 5575');
+  assert.deepEqual(g.find((n) => n['@type'] === 'FAQPage').mainEntity.map((q) => q.name), todos(/<summary>([^<]+)</g));
+  for (const u of `${JSON.stringify(datos)} ${leer('dist/sitemap.xml')}`.match(/https:\/\/granjahabibi\.com\.ni\/imagenes\/[^"<]+/g)) assert.ok(existsSync(u.replace(DOMINIO, 'dist')), u);
+  assert.match(leer('dist/robots.txt'), new RegExp(`Sitemap: ${DOMINIO}/sitemap.xml`));
+  for (const i of JSON.parse(leer('dist/manifest.webmanifest')).icons) assert.ok(existsSync(`dist/${i.src}`));
 });
 
-test('robots.txt, sitemap.xml y manifest son correctos', () => {
-  assert.match(readFileSync('robots.txt', 'utf8'), new RegExp(`Sitemap: ${DOMINIO}/sitemap.xml`));
-  const sitemap = readFileSync('sitemap.xml', 'utf8');
-  for (const img of todos(/<image:loc>([^<]+)<\/image:loc>/g, sitemap)) {
-    assert.ok(existsSync(img.replace(`${DOMINIO}/`, '')), `sitemap apunta a ${img}`);
-  }
-  const manifest = JSON.parse(readFileSync('manifest.webmanifest', 'utf8'));
-  for (const icono of manifest.icons) assert.ok(existsSync(icono.src), `falta ${icono.src}`);
-});
-
-test('el WhatsApp usa el número correcto y el botón del programador existe', () => {
-  assert.match(html, /const WHATSAPP = '50587035575'/);
-  const programador = 'https://wa.me/50576287760';
-  for (const e of todos(/href="(https:\/\/wa\.me\/[^"?]+)/g)) {
-    assert.ok(e === 'https://wa.me/50587035575' || e === programador, e);
-  }
+test('WhatsApp de la granja y del programador', () => {
+  for (const e of todos(/href="(https:\/\/wa\.me\/[^"?]+)/g)) assert.ok(['https://wa.me/50587035575', 'https://wa.me/50576287760'].includes(e), e);
   assert.match(html, /class="btn-programador" href="https:\/\/wa\.me\/50576287760\?text=/);
 });
 
-test('las imágenes propias del sitio son WebP y están en su carpeta', () => {
-  const rutas = [
-    ...todos(/\ssrc="(imagenes\/[^"]+)"/g),
-    ...todos(/\ssrcset="([^"]+)"/g).flatMap(desdeSrcset),
-  ];
-  assert.ok(rutas.length > 20);
-  for (const ruta of rutas) {
-    assert.match(ruta, /^imagenes\/(marca|granja|cajillas|galeria|tamanos)\/[a-z0-9-]+\.webp$/, ruta);
+test('la política de seguridad no choca con la página: sin JavaScript suelto', () => {
+  for (const f of ['index', 'cuenta', 'pedido', 'panel', '404']) {
+    const t = leer(`dist/${f}.html`);
+    assert.ok(!/<script(?![^>]*(?:\ssrc=|ld\+json))/.test(t), f);
+    assert.ok(!/\son(?:click|load|error)=/.test(t), f);
   }
-});
-
-test('el menú de navegación tiene letras blancas sobre fondo oscuro', () => {
-  assert.match(html, /\.nav-links a \{[^}]*color: #ffffff;/);
-  assert.match(html, /\.navbar\.scrolled \{[^}]*background-color: rgba\(40, 54, 24/);
-});
-
-test('las imágenes optimizadas pesan poco', () => {
-  for (const img of todos(/srcset="([^"]+)"/g).flatMap(desdeSrcset)) {
-    assert.ok(statSync(img).size < 250 * 1024, `${img} pesa más de 250 KB`);
-  }
-  assert.ok(statSync('imagenes/redes/compartir-granja-habibi.jpg').size < 300 * 1024);
 });

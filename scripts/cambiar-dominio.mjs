@@ -6,11 +6,11 @@ const ACTUAL = 'https://granjahabibi.com.ni';
 const nuevo = (process.argv[2] || '').replace(/\/+$/, '');
 
 if (!/^https:\/\/[a-z0-9.-]+\.[a-z]{2,}$/i.test(nuevo)) {
-  console.error('Indicá el dominio completo con https, por ejemplo:\n  npm run dominio -- https://www.granjahabibi.com.ni');
+  console.error('Escribe el dominio completo con https, por ejemplo:\n  npm run dominio -- https://www.granjahabibi.com.ni');
   process.exit(1);
 }
 
-for (const archivo of ['index.html', 'robots.txt', 'sitemap.xml', 'scripts/cambiar-dominio.mjs', 'tests/sitio.test.mjs']) {
+for (const archivo of ['web/index.html', 'web/public/robots.txt', 'web/public/sitemap.xml', '.env.ejemplo', 'servidor/config.ts', 'scripts/cambiar-dominio.mjs', 'tests/sitio.test.mjs']) {
   const texto = await readFile(archivo, 'utf8');
   const cambiado = texto.split(ACTUAL).join(nuevo);
   if (cambiado !== texto) {

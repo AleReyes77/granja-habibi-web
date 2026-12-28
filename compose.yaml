@@ -1,0 +1,32 @@
+# Sitio completo: Nginx recibe a los visitantes, Node atiende pedidos y panel, Redis guarda la caché.
+name: granja-habibi
+services:
+  nginx:
+    image: nginx:1.29-alpine
+    restart: unless-stopped
+    ports: ["${PUERTO_HTTP:-80}:80"]
+    volumes: ["./nginx/granja.conf:/etc/nginx/conf.d/default.conf:ro"]
+    depends_on:
+      app: { condition: service_healthy }
+  app:
+    build: .
+    restart: unless-stopped
+    environment:
+      URL_PUBLICA: ${URL_PUBLICA:?Escribe URL_PUBLICA en el archivo .env}
+      DETRAS_DE_PROXY: "1"
+      REDIS_URL: redis://redis:6379
+      SMTP_URL: ${SMTP_URL:-}
+      CORREO_REMITENTE: ${CORREO_REMITENTE:-}
+      CORREO_GRANJA: ${CORREO_GRANJA:-}
+    volumes: ["datos:/app/data"]
+    depends_on:
+      redis: { condition: service_healthy }
+    security_opt: ["no-new-privileges:true"]
+  redis:
+    image: redis:8-alpine
+    restart: unless-stopped
+    # Solo es caché y límites de intentos: los pedidos viven en la base de datos.
+    command: redis-server --save "" --appendonly no --maxmemory 64mb --maxmemory-policy volatile-lru
+    healthcheck: { test: ["CMD", "redis-cli", "ping"], interval: 5s, timeout: 3s, retries: 10 }
+volumes:
+  datos:

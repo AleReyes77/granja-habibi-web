@@ -1,4 +1,4 @@
-// Genera las imágenes del sitio a partir de /imagenes/originales.
+// Genera las imágenes del sitio a partir de /fotos-originales.
 // - Todas las imágenes del sitio salen en WebP, en varios anchos (srcset).
 // - Cada grupo va en su carpeta: marca, granja, cajillas, galeria, tamanos.
 // - Las fotos pequeñas (capturas de video) se recortan las franjas rojas de
@@ -11,8 +11,8 @@ import sharp from 'sharp';
 import { mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 
-const ORIGEN = 'imagenes/originales';
-const DESTINO = 'imagenes';
+const ORIGEN = 'fotos-originales';
+const DESTINO = 'web/public/imagenes';
 const CALIDAD = 86;
 
 // recorte: { left, top, width, height } sobre el original (opcional)
@@ -39,6 +39,10 @@ const IMAGENES = [
   { carpeta: 'galeria', origen: 'galeria/huevos-rojos-fondo-negro.png', nombre: 'huevos-rojos-fondo-negro', ampliar: 2, anchos: [700, 1250] },
   { carpeta: 'galeria', origen: 'galeria/huevo-blanco-entre-rojos.png', nombre: 'huevo-blanco-entre-rojos', ampliar: 2, anchos: [800, 1480] },
 
+  // Fotos anchas de la portada y la historia (Unsplash)
+  { carpeta: 'portada', origen: 'huevos-portada.jpg', nombre: 'huevos-portada', anchos: [900, 1800], calidad: 74 },
+  { carpeta: 'portada', origen: 'historia.jpg', nombre: 'historia', anchos: [800, 1500], calidad: 78 },
+
   // Tamaños
   { carpeta: 'tamanos', origen: 'tamanos/huevos-segun-su-peso.webp', nombre: 'huevos-segun-su-peso', anchos: [480, 800, 1200], calidad: 80 },
 ];
@@ -59,7 +63,9 @@ async function preparar({ origen, recorte, ampliar = 1 }) {
 }
 
 let total = 0;
-for (const imagen of IMAGENES) {
+// npm run imagenes -- portada  → solo esa carpeta
+const solo = process.argv[2];
+for (const imagen of IMAGENES.filter((i) => !solo || i.carpeta === solo)) {
   const carpeta = path.join(DESTINO, imagen.carpeta);
   await mkdir(carpeta, { recursive: true });
   const base = await preparar(imagen);
@@ -90,7 +96,7 @@ const icono = (tam) => sharp(logo).resize(tam, tam).png({ compressionLevel: 9, p
 await icono(32).toFile(path.join(DESTINO, 'iconos/favicon-32.png'));
 await icono(192).toFile(path.join(DESTINO, 'iconos/icono-192.png'));
 await icono(512).toFile(path.join(DESTINO, 'iconos/icono-512.png'));
-await icono(180).toFile('apple-touch-icon.png');
+await icono(180).toFile('web/public/apple-touch-icon.png');
 
 // favicon.ico en la raíz (ICO que contiene un PNG de 48x48)
 const png48 = await icono(48).toBuffer();
@@ -104,6 +110,6 @@ cabecera.writeUInt16LE(1, 10);
 cabecera.writeUInt16LE(32, 12);
 cabecera.writeUInt32LE(png48.length, 14);
 cabecera.writeUInt32LE(22, 18);
-await writeFile('favicon.ico', Buffer.concat([cabecera, png48]));
+await writeFile('web/public/favicon.ico', Buffer.concat([cabecera, png48]));
 
 console.log(`\nTotal WebP: ${(total / 1024).toFixed(0)} KB (todas las variantes)`);

@@ -22,9 +22,6 @@ ErrorDocument 404 /404.html
   RewriteCond %{THE_REQUEST} \s/index\.html[\s?] [NC]
   RewriteRule ^index\.html$ / [L,R=301]
 
-  # No exponer archivos de desarrollo
-  RewriteRule ^(imagenes/originales|scripts|tests|node_modules)(/|$) - [F,L]
-  RewriteRule ^(package(-lock)?\.json|README\.md|\.git.*)$ - [F,L]
 </IfModule>
 
 # ---------- Tipos de archivo ----------
@@ -32,6 +29,8 @@ ErrorDocument 404 /404.html
   AddType image/avif .avif
   AddType image/webp .webp
   AddType application/manifest+json .webmanifest
+  AddType video/mp4 .mp4
+  AddType font/woff2 .woff2
   AddCharset utf-8 .html .css .js .xml .txt .webmanifest
 </IfModule>
 
@@ -62,7 +61,7 @@ ErrorDocument 404 /404.html
 </IfModule>
 
 <IfModule mod_headers.c>
-  <FilesMatch "\.(avif|webp|png|jpe?g|ico)$">
+  <FilesMatch "\.(avif|webp|png|jpe?g|ico|woff2|mp4)$">
     Header set Cache-Control "public, max-age=31536000, immutable"
   </FilesMatch>
   <FilesMatch "\.html$">
@@ -71,7 +70,7 @@ ErrorDocument 404 /404.html
 
   # ---------- Seguridad ----------
   Header always set X-Content-Type-Options "nosniff"
-  Header always set X-Frame-Options "SAMEORIGIN"
+  Header always set X-Frame-Options "DENY"
   Header always set Referrer-Policy "strict-origin-when-cross-origin"
   Header always set Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=()"
   Header always set Strict-Transport-Security "max-age=31536000" env=HTTPS

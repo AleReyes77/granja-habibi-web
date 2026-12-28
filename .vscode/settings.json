@@ -1,0 +1,6 @@
+{
+  // Go Live no ejecuta el servidor: sirve la copia en archivos que hace «npm run vista».
+  // Para el sitio completo, con pedidos y panel, usa F5.
+  "liveServer.settings.root": "/vista",
+  "liveServer.settings.port": 0
+}

@@ -1,4 +1,11 @@
 node_modules/
+dist/
+vista/
+data/
+.env
+*.db
+*.db-*
+*.pdf
+*.log
 .DS_Store
 Thumbs.db
-*.log

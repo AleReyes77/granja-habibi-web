@@ -1,81 +1,72 @@
-# Granja Habibi · Sitio web
+# Huevos Habibí
 
-Sitio web de **Granja Habibi**, productora de huevos frescos en San Ramón, Matagalpa, Nicaragua.
-Sitio estático (HTML + CSS + JS, sin frameworks), pensado para hosting compartido local (cPanel / Apache / LiteSpeed).
+Sitio web de **Granja Habibi**, productora de huevos frescos en San Ramón, Matagalpa, Nicaragua: una experiencia 3D con pedidos en línea, cuentas de clientes y panel para la granja.
 
-## Secciones
+La idea visual es **el huevo a trasluz**: en una granja, los huevos se revisan poniéndoles una luz detrás. Aquí esa luz es el cursor, y cada sección se abre con la forma de un huevo iluminado.
 
-Del diseño original: Inicio · Historia · Huevos · Arte (galería) · Testimonios · Proceso · Contacto con mapa · Pie de página.
+## Abrirlo
 
-Agregadas con el mismo diseño: Granja Habibi (logo) · Cajillas de 30 (XL, L, M y blancos) · Huevos según su peso ·
-Nuestra granja por dentro · Huevos por mayor · Pedidos por WhatsApp · Preguntas frecuentes.
+Requiere [Node.js](https://nodejs.org) 24 o superior.
 
-Efectos: desplazamiento suave, aparición escalonada de tarjetas, barra de progreso, menú activo según la sección
-y botón para volver arriba (se desactivan si el visitante pide menos movimiento en su sistema).
+```
+npm install
+npm start
+```
+
+Abre http://localhost:5580. En Visual Studio Code basta con **F5**.
+
+| Comando | Qué hace |
+|---|---|
+| `npm start` | Compila la página y arranca el servidor |
+| `npm run dev` | Igual, con recarga al guardar (http://localhost:5173) |
+| `npm run admin` | Crea la cuenta que entra al panel |
+| `npm test` | Pruebas (antes: `npm run build` y `npm run vista`) |
+| `npm run tipos` | Revisa los tipos de TypeScript |
+| `npm run vista` | Crea `vista/`: la página como archivos sueltos, para Go Live o cPanel |
+| `npm run imagenes` | Regenera las fotos WebP desde `fotos-originales/` |
+| `npm run pelicula` | Regenera el video de presentación con las fotos (necesita ffmpeg) |
+| `npm run dominio -- https://midominio.com.ni` | Cambia el dominio en todos los archivos |
+
+## Primeros pasos de la granja
+
+1. `npm run admin` crea tu cuenta. Luego entra en `/panel.html`.
+2. En **Cajillas**, escribe el precio y cuántas puedes entregar por día. Mientras un precio esté vacío, el sitio dice «Precio por WhatsApp».
+3. En **Fechas**, crea temporadas (por ejemplo Navidad, +10 %) y cierra los días sin entregas. Los domingos ya están cerrados.
+4. En **Fotos y videos**, sube material nuevo a la galería.
+
+**Pagos.** El sitio no pide ni guarda datos de tarjetas. Creas el enlace de cobro en la pasarela de tu banco, lo pegas en el pedido y el cliente ve el botón «Pagar en línea». Cuando el dinero entra, marcas el pedido como pagado.
+
+**Correos.** Para enviar confirmaciones, completa `SMTP_URL` en `.env`. Sin eso, todo sigue por WhatsApp.
+
+## Publicarlo
+
+**Completo, en un servidor (VPS) con Docker:**
+
+```
+cp .env.ejemplo .env      # y escribe tu dominio en URL_PUBLICA
+docker compose up -d --build
+docker compose exec app node servidor/crear-admin.ts
+```
+
+Nginx escucha en el puerto 80. El certificado HTTPS lo pone Cloudflare o un proxy delante, que debe enviar `X-Forwarded-Proto`. Con `URL_PUBLICA` en https, la sesión solo viaja cifrada. Los pedidos y las fotos subidas viven en el volumen `datos`: haz copias de seguridad.
+
+**Solo la página, en un hosting cPanel:** ejecuta `npm run vista` y sube el contenido de `vista/` a `public_html/`. Conserva todo el diseño; los pedidos salen por WhatsApp y no hay cuentas ni panel.
+
+Después de publicar: envía `sitemap.xml` en Google Search Console y crea la ficha de la granja en Google Maps con el mismo teléfono y dirección. Es lo que más ayuda en búsquedas como «huevos en Matagalpa».
 
 ## Estructura
 
 ```
-granja-habibi/
-├── index.html            Página principal (HTML, CSS y JS del diseño original + secciones nuevas)
-├── 404.html              Página de error
-├── .htaccess             HTTPS, compresión, caché y seguridad (Apache)
-├── robots.txt            Reglas para buscadores
-├── sitemap.xml           Mapa del sitio (con imágenes)
-├── manifest.webmanifest  Ícono al "agregar a pantalla de inicio"
-├── favicon.ico / apple-touch-icon.png
-├── imagenes/             Imágenes optimizadas en WebP, en varios tamaños
-│   ├── marca/            Logo
-│   ├── granja/           Pollitos, gallinas y entregas
-│   ├── cajillas/         Cajillas de 30 huevos
-│   ├── galeria/          Fotos de huevos (Arte en cáscara)
-│   ├── tamanos/          Huevos según su peso
-│   ├── iconos/           Íconos del navegador
-│   ├── redes/            Imagen para compartir en WhatsApp/Facebook (JPG)
-│   └── originales/       Imágenes originales por carpeta (no se suben al hosting)
-├── scripts/              Herramientas: optimizar imágenes, servidor local, cambiar dominio
-└── tests/                Pruebas automáticas del sitio
+web/                 Página: HTML, estilos y TypeScript
+  src/escena.ts      Escena Three.js: huevo, polvo y visor de fotos (shaders propios)
+  src/inicio.ts      Desplazamiento, transiciones y animaciones (GSAP, Lenis)
+  src/pedido.ts      Cajillas, calendario y pedidos
+  src/panel.ts       Panel de la granja
+  public/            Fotos WebP, video, íconos y archivos SEO
+servidor/            API con Fastify y SQLite; Redis opcional
+nginx/ compose.yaml  Servidor completo con Nginx y Redis
+fotos-originales/    Fotos sin comprimir
+tests/               Pruebas del servidor y de la página
 ```
 
-## Comandos
-
-Requiere [Node.js](https://nodejs.org) 20 o superior.
-
-| Comando | Qué hace |
-|---|---|
-| `npm install` | Instala la herramienta de optimización de imágenes |
-| `npm start` | Abre el sitio en `http://localhost:8080` |
-| `npm test` | Revisa enlaces, imágenes, SEO, datos estructurados y peso de archivos |
-| `npm run imagenes` | Regenera `imagenes/` a partir de `imagenes/originales/` |
-| `npm run dominio -- https://tudominio.com.ni` | Cambia el dominio en todos los archivos SEO |
-
-### Agregar o cambiar una imagen
-
-1. Copiá la imagen original en la carpeta que corresponda dentro de `imagenes/originales/`.
-2. Agregá su nombre y tamaños en `scripts/optimizar-imagenes.mjs`.
-3. Corré `npm run imagenes` y usá las versiones de `imagenes/` en el HTML.
-
-## Publicar en el hosting
-
-1. Si el dominio no es `granjahabibi.com.ni`, corré `npm run dominio -- https://tu-dominio`.
-2. Subí **solo** estos archivos a `public_html/` (por el Administrador de archivos de cPanel o FTP):
-   `index.html`, `404.html`, `.htaccess`, `robots.txt`, `sitemap.xml`, `manifest.webmanifest`,
-   `favicon.ico`, `apple-touch-icon.png` y la carpeta `imagenes/` (sin la subcarpeta `originales/`).
-3. Activá el certificado SSL gratuito (AutoSSL / Let's Encrypt) en cPanel; el `.htaccess` redirige todo a HTTPS.
-4. Si el hosting usa **Nginx** en lugar de Apache, pedí al soporte que active compresión gzip, caché larga para `/imagenes/` y la página `404.html`.
-
-## SEO: pasos después de publicar
-
-1. **Google Search Console**: agregá el dominio, verificalo y enviá `https://tu-dominio/sitemap.xml`.
-2. **Perfil de Empresa en Google (Google Maps)**: creá o reclamá la ficha "Huevos Habibí / Granja Habibi" con la misma
-   dirección, teléfono y horario que aparecen en el sitio, y pegá el enlace del sitio web. Es lo que más
-   ayuda para aparecer en búsquedas como "huevos en Matagalpa".
-3. Pedí a clientes reales que dejen reseñas en Google Maps.
-4. Probá los datos estructurados en la [Prueba de resultados enriquecidos](https://search.google.com/test/rich-results).
-5. Compartí el enlace en Facebook, Instagram y el estado de WhatsApp Business (la vista previa usa `imagenes/compartir-granja-habibi.jpg`).
-
-## Datos del negocio que conviene revisar
-
-Estos datos vienen del sitio anterior; confirmá que sean correctos antes de publicar:
-teléfono/WhatsApp (+505 8703 5575), dirección (Carretera a Yucul, 1 km al sur), horario (lun–sáb 6:00–17:00),
-año de fundación (1975), coordenadas del mapa y formas de pago.
+Créditos de fotos, mapas y tipografías: [docs/creditos.md](docs/creditos.md).

@@ -1,0 +1,60 @@
+name: CI
+on:
+  push: { branches: [main] }
+  pull_request:
+permissions: { contents: read }
+concurrency: { group: "ci-${{ github.ref }}", cancel-in-progress: true }
+
+jobs:
+  pruebas:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      redis:
+        image: redis:8-alpine
+        ports: ["6379:6379"]
+        options: --health-cmd "redis-cli ping" --health-interval 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 24, cache: npm }
+      - run: npm ci
+      - run: npm run tipos
+      - run: npm run build
+      - run: npm run vista
+      - run: npm test
+      - name: Las mismas pruebas usando Redis
+        run: node --test tests/servidor.test.ts
+        env: { REDIS_URL_PRUEBA: "redis://127.0.0.1:6379" }
+      - run: npm audit --audit-level=high
+
+  docker:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - name: Levanta Nginx, el servidor y Redis
+        run: |
+          printf 'URL_PUBLICA=https://granja.example\nPUERTO_HTTP=8080\n' > .env
+          docker compose up -d --build --wait --wait-timeout 180 || { docker compose logs; exit 1; }
+      - name: Comprueba el sitio a través de Nginx
+        run: |
+          set -eu
+          U=http://127.0.0.1:8080
+          curl -fsS $U/salud | grep '"bien":true'
+          curl -fsS $U/ | grep -q 'Huevos'
+          curl -fsSI $U/ | grep -i content-security-policy
+          curl -fsS $U/api/catalogo | grep -q rojos-xl
+          test "$(curl -s -o /dev/null -w '%{http_code}' $U/no-existe)" = 404
+          test "$(curl -s -o /dev/null -w '%{http_code}' -r 0-99 $U/video/granja.mp4)" = 206
+          test "$(curl -s -o /dev/null -w '%{http_code}' $U/api/panel/resumen)" = 401
+          test "$(curl -s -o /dev/null -w '%{http_code}' -X POST -H 'Origin: https://otro.example' -H 'Content-Type: application/json' -d '{}' $U/api/pedidos)" = 403
+          curl -sN --max-time 3 $U/api/eventos | grep -q 'retry: 8000'
+          DIA=$(curl -fsS $U/api/disponibilidad | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>console.log(JSON.parse(s).find(d=>d.abierto).fecha))')
+          curl -fsS -X POST -H 'Origin: https://granja.example' -H 'Content-Type: application/json' -d "{\"nombre\":\"Prueba\",\"telefono\":\"88887777\",\"entrega\":\"granja\",\"fecha\":\"$DIA\",\"lineas\":[{\"producto\":\"rojos-l\",\"cantidad\":2}]}" $U/api/pedidos | grep -q 'HB-'
+      - name: Los pedidos sobreviven a un reinicio
+        run: |
+          docker compose up -d --force-recreate --wait app
+          docker compose exec -T app node -e "const {DatabaseSync:D}=require('node:sqlite');const f=require('fs').readdirSync('data').find(x=>/\.(db|sqlite)$/.test(x));const n=new D('data/'+f).prepare('SELECT COUNT(*) n FROM pedidos').get().n;console.log(n);process.exit(n===1?0:1)"
+      - if: failure()
+        run: docker compose logs

@@ -1,7 +1,5 @@
 User-agent: *
 Allow: /
-Disallow: /imagenes/originales/
-Disallow: /scripts/
-Disallow: /tests/
+Disallow: /api/
 
 Sitemap: https://granjahabibi.com.ni/sitemap.xml
