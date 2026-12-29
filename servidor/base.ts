@@ -1,14 +1,16 @@
 // servidor/base.ts
 // Base de datos SQLite (incluida en Node). Los montos se guardan en centavos de córdoba.
+// Teléfonos, correos y direcciones se guardan cifrados: se escriben con cerrar() y se leen con abrir() (ver cofre.ts).
 import { mkdirSync } from 'node:fs';
 import path from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
+import { instalarCofre } from './cofre.ts';
 
 const ESQUEMA = `
 CREATE TABLE IF NOT EXISTS usuarios (
   id INTEGER PRIMARY KEY, correo TEXT NOT NULL UNIQUE, nombre TEXT NOT NULL, telefono TEXT NOT NULL DEFAULT '',
   clave TEXT NOT NULL, rol TEXT NOT NULL DEFAULT 'cliente' CHECK (rol IN ('cliente','admin')),
-  creado TEXT NOT NULL DEFAULT (datetime('now'))
+  creado TEXT NOT NULL DEFAULT (datetime('now')), correo_huella TEXT
 );
 CREATE TABLE IF NOT EXISTS sesiones (
   huella TEXT PRIMARY KEY, usuario_id INTEGER NOT NULL REFERENCES usuarios(id) ON DELETE CASCADE, vence INTEGER NOT NULL
@@ -47,7 +49,12 @@ CREATE INDEX IF NOT EXISTS lineas_producto ON lineas(producto);
 CREATE TABLE IF NOT EXISTS medios (
   id INTEGER PRIMARY KEY, archivo TEXT NOT NULL, tipo TEXT NOT NULL CHECK (tipo IN ('foto','video')), texto TEXT NOT NULL,
   ancho INTEGER, alto INTEGER, visible INTEGER NOT NULL DEFAULT 1, creado TEXT NOT NULL DEFAULT (datetime('now'))
-);`;
+);
+CREATE TABLE IF NOT EXISTS cofre (id INTEGER PRIMARY KEY CHECK (id = 1), prueba TEXT NOT NULL, limpio INTEGER NOT NULL DEFAULT 0);`;
+
+/** Un pedido con sus datos de contacto ya descifrados. */
+export const PEDIDO = `id, codigo, llave, usuario_id, nombre, abrir(telefono) AS telefono, abrir(correo) AS correo, negocio, entrega,
+  abrir(direccion) AS direccion, fecha, nota, cupon, subtotal, descuento, total, estado, pago, enlace_pago, creado`;
 
 const TALLAS = [
   ['XL', 'Súper grandes', 'Más de 70 g'],
@@ -58,12 +65,22 @@ const TALLAS = [
 
 export type Base = DatabaseSync;
 
-export function abrirBase(carpeta: string): Base {
+export function abrirBase(carpeta: string, clave: string): Base {
   const memoria = carpeta === ':memory:';
   if (!memoria) mkdirSync(carpeta, { recursive: true });
   const db = new DatabaseSync(memoria ? ':memory:' : path.join(carpeta, 'habibi.db'));
   db.exec('PRAGMA journal_mode = WAL; PRAGMA foreign_keys = ON; PRAGMA busy_timeout = 4000;');
   db.exec(ESQUEMA);
+  // Las bases creadas antes del cifrado no tienen esta columna.
+  if (!db.prepare("SELECT 1 FROM pragma_table_info('usuarios') WHERE name = 'correo_huella'").get()) db.exec('ALTER TABLE usuarios ADD COLUMN correo_huella TEXT');
+  try {
+    instalarCofre(db, clave);
+  } catch (e) {
+    db.close();
+    throw e;
+  }
+  db.exec(`UPDATE usuarios SET correo_huella = huella(correo) WHERE correo_huella IS NULL;
+    CREATE UNIQUE INDEX IF NOT EXISTS usuarios_correo ON usuarios(correo_huella);`);
   // Precio y cupo empiezan vacíos: los pone la granja desde el panel, no se inventan.
   const alta = db.prepare('INSERT OR IGNORE INTO productos (slug,color,talla,nombre,peso,orden) VALUES (?,?,?,?,?,?)');
   let orden = 0;

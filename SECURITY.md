@@ -13,6 +13,7 @@ un plazo de 7 días. Prueba solo en tu propia copia, nunca contra el sitio publi
 - CSP con guiones solo propios; ninguna otra web puede mostrar el sitio en un marco ni incrustar sus fotos.
 - Los envíos desde otra página se rechazan y hay límites por visitante al pedir, registrarse y entrar.
 - Las contraseñas se guardan con scrypt y la sesión va en una cookie que JavaScript no puede leer.
+- Los teléfonos, correos y direcciones se guardan cifrados (AES-256-GCM) con una clave que no está en la base.
 - Consultas preparadas, sin armar SQL con texto del visitante.
 - El contenedor corre sin administrador, en solo lectura y sin permisos extra.
 

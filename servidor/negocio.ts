@@ -1,7 +1,7 @@
 // servidor/negocio.ts
 // Reglas de la granja: precios, temporadas, cupos, cupones y pedidos.
 import { randomBytes, randomInt, timingSafeEqual } from 'node:crypto';
-import { transaccion, type Base } from './base.ts';
+import { PEDIDO, transaccion, type Base } from './base.ts';
 
 /** Error que se le puede mostrar a la persona tal cual. */
 export class Aviso extends Error {
@@ -118,7 +118,7 @@ export function crearNegocio(db: Base) {
       const codigo = 'HB-' + Array.from({ length: 6 }, () => abc[randomInt(abc.length)]).join('');
       const llave = randomBytes(18).toString('base64url');
       const { lastInsertRowid } = db.prepare(`INSERT INTO pedidos (codigo,llave,usuario_id,nombre,telefono,correo,negocio,entrega,direccion,fecha,nota,cupon,subtotal,descuento,total)
-        VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`).run(codigo, llave, usuarioId, nombre, d.telefono.trim(), (d.correo ?? '').trim().toLowerCase(), d.negocio ? 1 : 0, d.entrega, d.entrega === 'domicilio' ? direccion : '', d.fecha, (d.nota ?? '').trim(), c.cupon, c.subtotal, c.descuento, c.total);
+        VALUES (?,?,?,?,cerrar(?),cerrar(?),?,?,cerrar(?),?,?,?,?,?,?)`).run(codigo, llave, usuarioId, nombre, d.telefono.trim(), (d.correo ?? '').trim().toLowerCase(), d.negocio ? 1 : 0, d.entrega, d.entrega === 'domicilio' ? direccion : '', d.fecha, (d.nota ?? '').trim(), c.cupon, c.subtotal, c.descuento, c.total);
       const linea = db.prepare('INSERT INTO lineas (pedido_id,producto,cantidad,precio) VALUES (?,?,?,?)');
       for (const l of c.detalle) linea.run(lastInsertRowid, l.producto, l.cantidad, l.precio);
       if (c.cupon) db.prepare('UPDATE cupones SET usos = usos + 1 WHERE codigo = ?').run(c.cupon);
@@ -129,7 +129,7 @@ export function crearNegocio(db: Base) {
   const lineasDe = (id: number) => db.prepare('SELECT l.producto, p.nombre, l.cantidad, l.precio FROM lineas l JOIN productos p ON p.slug = l.producto WHERE pedido_id = ? ORDER BY p.orden').all(id);
 
   function pedidoPublico(codigo: string, llave: string) {
-    const p = db.prepare('SELECT * FROM pedidos WHERE codigo = ?').get(codigo) as Record<string, unknown> | undefined;
+    const p = db.prepare(`SELECT ${PEDIDO} FROM pedidos WHERE codigo = ?`).get(codigo) as Record<string, unknown> | undefined;
     const a = Buffer.from(String(p?.llave ?? ''));
     const b = Buffer.from(llave);
     if (!p || a.length !== b.length || !timingSafeEqual(a, b)) throw new Aviso('No encontramos ese pedido.', 404);
@@ -141,7 +141,7 @@ export function crearNegocio(db: Base) {
     const enlacePago = pago === 'pendiente' && estado !== 'cancelado' ? p.enlace_pago : '';
     return { codigo, llave, nombre, entrega, direccion, fecha, estado, pago, enlacePago, subtotal, descuento, total, cupon, creado, lineas: lineasDe(p.id as number) };
   }
-  const pedidosDe = (usuarioId: number) => (db.prepare('SELECT * FROM pedidos WHERE usuario_id = ? ORDER BY id DESC LIMIT 100').all(usuarioId) as Record<string, unknown>[]).map(publico);
+  const pedidosDe = (usuarioId: number) => (db.prepare(`SELECT ${PEDIDO} FROM pedidos WHERE usuario_id = ? ORDER BY id DESC LIMIT 100`).all(usuarioId) as Record<string, unknown>[]).map(publico);
 
   return { productos, catalogo, disponibilidad, cotizar, crearPedido, pedidoPublico, pedidosDe, lineasDe };
 }

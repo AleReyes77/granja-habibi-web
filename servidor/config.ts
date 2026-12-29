@@ -17,6 +17,8 @@ export const config = {
   urlPublica: (env.URL_PUBLICA || '').replace(/\/+$/, ''),
   detrasDeProxy: env.DETRAS_DE_PROXY === '1',
   datos: path.resolve(raiz, env.DATOS || 'data'),
+  // Cifra teléfonos, correos y direcciones. Se crea con npm run clave.
+  claveDatos: (env.DATOS_CLAVE || '').trim(),
   redis: env.REDIS_URL || '',
   smtp: env.SMTP_URL || '',
   correoRemitente: env.CORREO_REMITENTE || '',
@@ -26,4 +28,7 @@ export const config = {
 
 if (config.produccion && !config.urlPublica) {
   throw new Error('En producción hace falta URL_PUBLICA, por ejemplo https://granjahabibi.com.ni');
+}
+if (config.produccion && !config.claveDatos) {
+  throw new Error('En producción hace falta DATOS_CLAVE para cifrar los datos de los clientes: crea una con npm run clave');
 }

@@ -20,6 +20,7 @@ Abre http://localhost:5580. En Visual Studio Code basta con **F5**.
 | `npm start` | Compila la página y arranca el servidor |
 | `npm run dev` | Igual, con recarga al guardar (http://localhost:5173) |
 | `npm run admin` | Crea la cuenta que entra al panel |
+| `npm run clave` | Crea la clave que cifra los datos de los clientes |
 | `npm test` | Pruebas (antes: `npm run build` y `npm run vista`) |
 | `npm run tipos` | Revisa los tipos de TypeScript |
 | `npm run vista` | Crea `vista/`: la página como archivos sueltos, para Go Live o cPanel |
@@ -44,11 +45,14 @@ Abre http://localhost:5580. En Visual Studio Code basta con **F5**.
 
 ```
 cp .env.ejemplo .env      # y escribe tu dominio en URL_PUBLICA
+openssl rand -base64 32   # copia el resultado en DATOS_CLAVE
 docker compose up -d --build
 docker compose exec app node servidor/crear-admin.ts
 ```
 
 Nginx escucha en el puerto 80. El certificado HTTPS lo pone Cloudflare o un proxy delante, que debe enviar `X-Forwarded-Proto`. Con `URL_PUBLICA` en https, la sesión solo viaja cifrada. Los pedidos y las fotos subidas viven en el volumen `datos`: haz copias de seguridad.
+
+**Datos de los clientes.** Los teléfonos, correos y direcciones se guardan cifrados con `DATOS_CLAVE`; quien consiga una copia de la base no puede leerlos. Los pedidos anteriores se cifran solos en el primer arranque. Guarda la clave en tu gestor de contraseñas y **no junto a las copias de seguridad**: si se pierde, esos datos no se recuperan. Los nombres y las notas del pedido no se cifran.
 
 **Solo la página, en un hosting cPanel:** ejecuta `npm run vista` y sube el contenido de `vista/` a `public_html/`. Conserva todo el diseño; los pedidos salen por WhatsApp y no hay cuentas ni panel.
 
@@ -81,6 +85,7 @@ granja-habibi/
 │   ├── negocio.ts            Precios, temporadas, cupos, cupones y pedidos
 │   ├── panel.ts              Rutas del panel
 │   ├── cuentas.ts            Registro y sesiones
+│   ├── cofre.ts              Cifrado de teléfonos, correos y direcciones
 │   ├── base.ts, cache.ts     Base de datos SQLite y caché (Redis opcional)
 │   ├── correo.ts             Confirmaciones por correo
 │   ├── config.ts             Configuración
