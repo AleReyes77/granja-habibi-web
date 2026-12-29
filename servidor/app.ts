@@ -22,9 +22,9 @@ const LINEAS = {
   items: { type: 'object', required: ['producto', 'cantidad'], properties: { producto: texto(30, 1), cantidad: { type: 'integer', minimum: 1, maximum: 500 } } },
 };
 
-export async function crearApp(opciones: { datos?: string; redis?: string; registro?: boolean } = {}) {
+export async function crearApp(opciones: { datos?: string; redis?: string; clave?: string; registro?: boolean } = {}) {
   const datos = opciones.datos ?? config.datos;
-  const db = abrirBase(datos);
+  const db = abrirBase(datos, opciones.clave ?? config.claveDatos);
   const cache = crearCache(opciones.redis ?? config.redis);
   const negocio = crearNegocio(db);
   const cuentas = crearCuentas(db);

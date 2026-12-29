@@ -7,7 +7,7 @@ import path from 'node:path';
 import { pipeline } from 'node:stream/promises';
 import type { FastifyInstance } from 'fastify';
 import sharp from 'sharp';
-import { transaccion, type Base } from './base.ts';
+import { PEDIDO, transaccion, type Base } from './base.ts';
 import { Aviso, fechaValida, hoy, type Negocio } from './negocio.ts';
 
 // Sin esto, sharp deja abierto el archivo original y Windows no permite borrarlo.
@@ -39,7 +39,7 @@ export function rutasPanel(app: FastifyInstance, { db, negocio, avisar, subidas 
   // ---------- Pedidos ----------
   app.get<{ Querystring: { estado?: string } }>('/pedidos', async (req) => {
     const e = String(req.query.estado ?? '');
-    const filas = (e ? db.prepare('SELECT * FROM pedidos WHERE estado = ? ORDER BY fecha, id LIMIT 300').all(e) : db.prepare('SELECT * FROM pedidos ORDER BY id DESC LIMIT 300').all()) as Record<string, unknown>[];
+    const filas = (e ? db.prepare(`SELECT ${PEDIDO} FROM pedidos WHERE estado = ? ORDER BY fecha, id LIMIT 300`).all(e) : db.prepare(`SELECT ${PEDIDO} FROM pedidos ORDER BY id DESC LIMIT 300`).all()) as Record<string, unknown>[];
     return filas.map((p) => ({ ...p, lineas: negocio.lineasDe(p.id as number) }));
   });
   app.patch<{ Params: { id: string }; Body: { estado?: string; pago?: string; enlace_pago?: string; total?: number | null } }>('/pedidos/:id', {
@@ -125,9 +125,9 @@ export function rutasPanel(app: FastifyInstance, { db, negocio, avisar, subidas 
 
   // ---------- Clientes ----------
   app.get('/clientes', async () => db.prepare(`
-    SELECT MAX(p.nombre) nombre, p.telefono, MAX(p.correo) correo, MAX(p.negocio) negocio, COUNT(*) pedidos,
+    SELECT MAX(p.nombre) nombre, abrir(p.telefono) telefono, MAX(abrir(p.correo)) correo, MAX(p.negocio) negocio, COUNT(*) pedidos,
       SUM(CASE WHEN p.pago = 'pagado' THEN COALESCE(p.total,0) ELSE 0 END) pagado, MAX(p.fecha) ultimo, MAX(p.usuario_id IS NOT NULL) cuenta
-    FROM pedidos p GROUP BY p.telefono ORDER BY MAX(p.id) DESC LIMIT 500`).all());
+    FROM pedidos p GROUP BY abrir(p.telefono) ORDER BY MAX(p.id) DESC LIMIT 500`).all());
 
   // ---------- Fotos y videos ----------
   app.get('/medios', async () => db.prepare('SELECT * FROM medios ORDER BY id DESC').all());

@@ -37,7 +37,7 @@ jobs:
       - uses: actions/checkout@v7
       - name: Levanta Nginx, el servidor y Redis
         run: |
-          printf 'URL_PUBLICA=https://granja.example\nPUERTO_HTTP=8080\n' > .env
+          printf 'URL_PUBLICA=https://granja.example\nPUERTO_HTTP=8080\nDATOS_CLAVE=%s\n' "$(openssl rand -base64 32)" > .env
           docker compose up -d --build --wait --wait-timeout 180 || { docker compose logs; exit 1; }
       - name: Comprueba el sitio a través de Nginx
         run: |
@@ -58,5 +58,14 @@ jobs:
         run: |
           docker compose up -d --force-recreate --wait app
           docker compose exec -T app node -e "const {DatabaseSync:D}=require('node:sqlite');const f=require('fs').readdirSync('data').find(x=>/\.(db|sqlite)$/.test(x));const n=new D('data/'+f).prepare('SELECT COUNT(*) n FROM pedidos').get().n;console.log(n);process.exit(n===1?0:1)"
+      - name: El teléfono queda cifrado, también el de una base anterior
+        run: |
+          set -eu
+          legible() { docker compose exec -T app node -e "const f=require('fs');console.log(f.readdirSync('data',{recursive:true,withFileTypes:true}).some(d=>d.isFile()&&f.readFileSync(d.parentPath+'/'+d.name).includes('88887777')))"; }
+          test "$(legible)" = false
+          docker compose exec -T app node -e "new (require('node:sqlite').DatabaseSync)('data/habibi.db').exec(\"UPDATE pedidos SET telefono='88887777'\")"
+          test "$(legible)" = true
+          docker compose up -d --force-recreate --wait app
+          test "$(legible)" = false
       - if: failure()
         run: docker compose logs

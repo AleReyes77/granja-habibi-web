@@ -32,7 +32,7 @@ export function crearCuentas(db: Base) {
     if (d.clave.length < 10) throw new Aviso('La contraseña necesita al menos 10 caracteres.', 422, 'clave');
     const cifrada = await cifrar(d.clave);
     try {
-      return Number(db.prepare('INSERT INTO usuarios (correo,nombre,telefono,clave,rol) VALUES (?,?,?,?,?)').run(correo, d.nombre.trim(), d.telefono?.trim() ?? '', cifrada, rol).lastInsertRowid);
+      return Number(db.prepare('INSERT INTO usuarios (correo,correo_huella,nombre,telefono,clave,rol) VALUES (cerrar(?),huella(?),?,cerrar(?),?,?)').run(correo, correo, d.nombre.trim(), d.telefono?.trim() ?? '', cifrada, rol).lastInsertRowid);
     } catch (e) {
       if (String(e).includes('UNIQUE')) throw new Aviso('Ya hay una cuenta con ese correo. Inicia sesión.', 409, 'correo');
       throw e;
@@ -40,7 +40,7 @@ export function crearCuentas(db: Base) {
   }
 
   async function verificar(correo: string, clave: string) {
-    const u = db.prepare('SELECT id, clave FROM usuarios WHERE correo = ?').get(correo.trim().toLowerCase()) as { id: number; clave: string } | undefined;
+    const u = db.prepare('SELECT id, clave FROM usuarios WHERE correo_huella = huella(?)').get(correo.trim().toLowerCase()) as { id: number; clave: string } | undefined;
     const bien = await coincide(clave, u?.clave ?? (await senuelo));
     if (!u || !bien) throw new Aviso('El correo o la contraseña no coinciden.', 401);
     return u.id;
@@ -54,7 +54,7 @@ export function crearCuentas(db: Base) {
   }
   const cerrarSesion = (ficha: string) => { db.prepare('DELETE FROM sesiones WHERE huella = ?').run(huella(ficha)); };
   const deSesion = (ficha?: string) => (ficha
-    ? (db.prepare('SELECT u.id,u.correo,u.nombre,u.telefono,u.rol FROM sesiones s JOIN usuarios u ON u.id = s.usuario_id WHERE s.huella = ? AND s.vence > ?').get(huella(ficha), Date.now()) as Usuario | undefined)
+    ? (db.prepare('SELECT u.id, abrir(u.correo) AS correo, u.nombre, abrir(u.telefono) AS telefono, u.rol FROM sesiones s JOIN usuarios u ON u.id = s.usuario_id WHERE s.huella = ? AND s.vence > ?').get(huella(ficha), Date.now()) as Usuario | undefined)
     : undefined);
 
   return { registrar, verificar, abrirSesion, cerrarSesion, deSesion };

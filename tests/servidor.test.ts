@@ -1,5 +1,6 @@
 // tests/servidor.test.ts
 // Pruebas del backend con una base en memoria. Con REDIS_URL_PRUEBA se repiten sobre Redis.
+import { randomBytes } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
 import { after, before, test } from 'node:test';
@@ -12,7 +13,7 @@ let admin = '';
 let ip = 1;
 
 before(async () => {
-  c = await crearApp({ datos: ':memory:', redis: process.env.REDIS_URL_PRUEBA ?? '' });
+  c = await crearApp({ datos: ':memory:', redis: process.env.REDIS_URL_PRUEBA ?? '', clave: randomBytes(32).toString('base64url') });
   await c.cuentas.registrar({ nombre: 'Admin', correo: 'admin@prueba.test', clave: 'clave-de-prueba' }, 'admin');
   const r = await pedir('POST', '/api/cuenta/entrar', { correo: 'admin@prueba.test', clave: 'clave-de-prueba' });
   admin = galleta(r);

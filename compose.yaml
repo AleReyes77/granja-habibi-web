@@ -15,6 +15,7 @@ services:
     restart: unless-stopped
     environment:
       URL_PUBLICA: ${URL_PUBLICA:?Escribe URL_PUBLICA en el archivo .env}
+      DATOS_CLAVE: ${DATOS_CLAVE:?Escribe DATOS_CLAVE en el archivo .env (npm run clave)}
       DETRAS_DE_PROXY: "1"
       REDIS_URL: redis://redis:6379
       SMTP_URL: ${SMTP_URL:-}

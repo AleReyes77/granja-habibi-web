@@ -10,7 +10,7 @@ import { crearCuentas } from './cuentas.ts';
 let oculto = false;
 const salida = new Writable({ write(t, _c, listo) { if (!oculto) process.stdout.write(t); listo(); } });
 const rl = createInterface({ input: process.stdin, output: salida, terminal: true });
-const db = abrirBase(config.datos);
+const db = abrirBase(config.datos, config.claveDatos);
 try {
   const nombre = await rl.question('Nombre: ');
   const correo = await rl.question('Correo: ');
