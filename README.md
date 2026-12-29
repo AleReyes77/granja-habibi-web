@@ -95,3 +95,8 @@ granja-habibi/
 `dist/` y `vista/` se crean solas al compilar: no se editan.
 
 Créditos de fotos, mapas y tipografías: [docs/creditos.md](docs/creditos.md).
+
+## Licencia
+
+Todos los derechos reservados. El código se publica para verse, no para copiarse: lee [LICENSE](LICENSE). Para reportar un fallo de
+seguridad, lee [SECURITY.md](SECURITY.md).
